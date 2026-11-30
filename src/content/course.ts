@@ -3,12 +3,13 @@ import { M2 } from "./modules/m2";
 import { M3 } from "./modules/m3";
 import { M4 } from "./modules/m4";
 import { M5 } from "./modules/m5";
+import { M6 } from "./modules/m6";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
   {
     id: "ai-coding",
-    number: 6,
+    number: 7,
     title: "עבודה עם סוכני קוד",
     description: "הליבה של העבודה היום: לתכנן מה ה-AI יבנה, לקרוא קוד שלא כתבתם, ולבקר את מה שהוא מחזיר.",
     lessons: [],
@@ -16,15 +17,23 @@ const UPCOMING: Module[] = [
   },
   {
     id: "solutions",
-    number: 7,
+    number: 8,
     title: "פתרונות מול לקוח",
     description: "מבעיה עסקית לפתרון: אפיון, ארכיטקטורה, עלות, POC והצגה.",
     lessons: [],
     upcoming: ["אפיון: מבעיה עסקית לפתרון AI", "ארכיטקטורה והערכת עלות", "POC, מדדי הצלחה והצגה ללקוח"],
   },
+  {
+    id: "automation",
+    number: 9,
+    title: "כלי אוטומציה: n8n, Make ו-Power Automate",
+    description: "מתי כלי ויזואלי מספיק ומתי צריך קוד, ואיך משלבים AI בתהליכים שהלקוח יכול לתחזק בעצמו.",
+    lessons: [],
+    upcoming: ["כלי אוטומציה ויזואליים ו-AI", "כלי ויזואלי או קוד: איך מחליטים"],
+  },
 ];
 
-export const MODULES: Module[] = [M1, M2, M3, M4, M5, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, M4, M5, M6, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
