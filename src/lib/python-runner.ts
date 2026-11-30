@@ -18,7 +18,7 @@ let worker: Worker | null = null;
 let seq = 0;
 
 function getWorker(): Worker {
-  worker ??= new Worker("/pyodide-worker.js");
+  worker ??= new Worker(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/pyodide-worker.js`);
   return worker;
 }
 

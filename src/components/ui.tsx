@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Renders a short string with **bold**, `code` and <b>bold</b> (from trusted content files only). */
@@ -53,5 +54,23 @@ export function CodeBlock({ code }: { code: string }) {
     <pre className="code-block">
       <code>{code}</code>
     </pre>
+  );
+}
+
+/** Error box; when the problem is the API key, links to the settings page. */
+export function ErrorBox({ message }: { message: string }) {
+  const needsSettings = message.includes("עמוד ההגדרות");
+  return (
+    <Callout tone="bad">
+      {message}
+      {needsSettings && (
+        <>
+          {" "}
+          <Link href="/settings" className="font-medium text-accent underline">
+            להגדרות ←
+          </Link>
+        </>
+      )}
+    </Callout>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { INTERVIEW, PRE_INTERVIEW } from "@/content";
 import type { InterviewQuestion } from "@/content/types";
 import { FeedbackView } from "@/components/FeedbackView";
-import { Callout, PageHeader } from "@/components/ui";
+import { Callout, PageHeader, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Feedback } from "@/lib/feedback-schema";
 import { updateProgress, useProgress } from "@/lib/progress";
@@ -168,7 +168,7 @@ export default function InterviewPage() {
             </div>
           )}
           {loading === "grade" && <p className="text-sm text-muted">Claude מעריך את כל הראיון...</p>}
-          {error && <Callout tone="bad">{error}</Callout>}
+          {error && <ErrorBox message={error} />}
           {feedback && <FeedbackView feedback={feedback} title="הערכת הראיון" />}
           {feedback && (
             <details className="card p-4">

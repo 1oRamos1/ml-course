@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { EXERCISES, phaseLabel } from "@/content";
 import { CodeEditor } from "@/components/CodeEditor";
 import { FeedbackView } from "@/components/FeedbackView";
-import { Callout, CodeBlock, Rich } from "@/components/ui";
+import { Callout, CodeBlock, Rich, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { updateExercise, useHydrated, useProgress } from "@/lib/progress";
 import { type RunResult, formatTestReport, runPython } from "@/lib/python-runner";
@@ -171,7 +171,7 @@ function ExerciseInner({ id }: { id: string }) {
         {ex.mode === "run" && <p className="text-xs text-muted">Ctrl+Enter להרצה · Tab מוסיף 4 רווחים · הקוד נשמר אוטומטית</p>}
         {status && <Callout>{status}</Callout>}
         {runError && <Callout tone="bad">{runError}</Callout>}
-        {apiError && <Callout tone="bad">{apiError}</Callout>}
+        {apiError && <ErrorBox message={apiError} />}
       </section>
 
       {hints.length > 0 && (

@@ -18,35 +18,36 @@
 
 עקרונות הלמידה (פירוט ומקורות בעמוד "השיטה"): שליפה מהזיכרון, חזרה מרווחת, ערבוב, מבחן מקדים, הסבר עצמי, דוגמאות פתורות, תרגול מכוון עם משוב מיידי, למידת שליטה (80% לפני שממשיכים) ולמידה מבוססת פרויקט.
 
-## הרצה מקומית
+## האתר
 
-דרישות: Node.js 20 ומעלה, ומפתח API של Claude עבור המשוב.
+האתר רץ ב-GitHub Pages: **https://1oramos1.github.io/ml-course/**
+
+כל push ל-`main` או לענף `claude/modest-maxwell-cyz344` מריץ את `.github/workflows/pages.yml`: בדיקות, build סטטי ופריסה.
+
+הפעלה חד-פעמית (ב-GitHub):
+1. **Settings ← Pages ← Build and deployment ← Source: GitHub Actions.**
+2. בחשבון GitHub חינמי, Pages עובד רק בריפו ציבורי (Settings ← General ← Change visibility). בחשבון Pro אפשר להשאיר אותו פרטי, אבל האתר עצמו יהיה ציבורי.
+
+## מפתח API ומשוב
+
+האתר סטטי ואין לו שרת, ולכן הקריאות ל-Claude יוצאות ישירות מהדפדפן עם מפתח API שלכם. מזינים אותו פעם אחת בעמוד **הגדרות** (`/settings`). המפתח נשמר רק ב-localStorage של הדפדפן ונשלח רק ל-api.anthropic.com, ולא נמצא באתר או בריפו. בלי מפתח הכל עובד חוץ מהמשוב, הרמזים מ-Claude והראיון.
+
+מומלץ להגדיר למפתח מגבלת הוצאה חודשית בקונסולה של Anthropic, ולא להזין אותו במחשב משותף.
+
+## הרצה מקומית
 
 ```bash
 npm install
-cp .env.example .env.local   # ומלאו ANTHROPIC_API_KEY
-npm run dev
+npm run dev        # http://localhost:3000
 ```
 
-האפליקציה עולה ב-http://localhost:3000. בלי מפתח הכל עובד חוץ מהמשוב, הרמזים מ-Claude והראיון, שמציגים הודעה ברורה.
-
-| משתנה | ברירת מחדל | הסבר |
-| --- | --- | --- |
-| `ANTHROPIC_API_KEY` | (חובה למשוב) | נקרא רק בצד השרת, לא נחשף לדפדפן |
-| `CLAUDE_MODEL` | `claude-opus-5-5` | המודל שנותן את המשוב |
-| `CLAUDE_EFFORT` | `medium` | `low` / `medium` / `high`. ביקורת פרויקטים רצה תמיד ב-`high` |
-
-## פריסה
-
-אפליקציית Next.js רגילה. הכי פשוט: Vercel (מחברים את הריפו ומגדירים `ANTHROPIC_API_KEY` במשתני הסביבה). כל שרת Node עובד עם `npm run build && npm start`.
-
-שימו לב: ה-API routes קוראים ל-Claude עם המפתח שלכם, ואין בהם אימות משתמשים. אם האתר ציבורי, הגנו עליו (למשל Vercel Password Protection) כדי שאחרים לא ישתמשו במפתח.
+ה-build לייצור הוא export סטטי לתיקייה `out/` (`npm run build`). כדי לבדוק אותו עם הנתיב של Pages: `PAGES_BASE_PATH=/ml-course npm run build`.
 
 ## ארכיטקטורה
 
-- **Next.js 16 (App Router) + TypeScript + Tailwind 4**, ממשק בעברית מימין לשמאל.
+- **Next.js 16 (App Router) + TypeScript + Tailwind 4**, ממשק בעברית מימין לשמאל, export סטטי ל-GitHub Pages.
 - **התקדמות** נשמרת ב-`localStorage` (`src/lib/progress.ts`), עם ייצוא וייבוא לקובץ JSON. אין מסד נתונים.
-- **משוב**: `src/app/api/{feedback,hint,interview}` קוראים ל-Claude דרך `@anthropic-ai/sdk` עם Structured Outputs (סכמת Zod ב-`src/lib/feedback-schema.ts`), כך שכל משוב מגיע באותו מבנה: ציון, קריטריונים, חוזקות, בעיות עם תיקון, צעד הבא וזווית לראיון. הנחיית המערכת קבועה ונשמרת ב-prompt cache. גם fallback בצד השרת מופעל, למקרה שהמודל מסרב.
+- **משוב**: `src/lib/api.ts` קורא ל-Claude מהדפדפן דרך `@anthropic-ai/sdk` (עם `dangerouslyAllowBrowser` ומפתח המשתמש) עם Structured Outputs (סכמת Zod ב-`src/lib/feedback-schema.ts`), כך שכל משוב מגיע באותו מבנה: ציון, קריטריונים, חוזקות, בעיות עם תיקון, צעד הבא וזווית לראיון. הנחיית המערכת קבועה ונשמרת ב-prompt cache. גם fallback בצד השרת מופעל, למקרה שהמודל מסרב.
 - **Python בדפדפן**: `public/pyodide-worker.js` מריץ את הקוד ב-Web Worker (נטען מ-cdn.jsdelivr.net), עם timeout שעוצר לולאות אינסופיות. הבדיקות הן פונקציות `test_*` עם `assert`.
 - **תוכן**: `src/content/`. `prep-data.json` הוא תוכן ערכת ההכנה (שלבים 1–7, מבחנים, ראיונות, תרגילים, שכבות פרויקט). `phase0.ts` מוסיף את שלב יסודות ה-ML, ו-`extra-exercises.ts` את התרגילים שרצים בדפדפן.
 

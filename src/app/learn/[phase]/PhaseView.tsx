@@ -7,7 +7,7 @@ import { EXERCISES, PROJECTS, QUIZ, getPhase } from "@/content";
 import type { Concept } from "@/content/types";
 import { FeedbackView } from "@/components/FeedbackView";
 import { Quiz } from "@/components/Quiz";
-import { Callout, CodeBlock, ProgressBar, Rich } from "@/components/ui";
+import { Callout, CodeBlock, ProgressBar, Rich, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Feedback } from "@/lib/feedback-schema";
 import { EXPLAIN_TARGET, MASTERY_THRESHOLD, phaseMastery } from "@/lib/mastery";
@@ -319,7 +319,7 @@ function Explain({ phaseId, onNext }: { phaseId: number; onNext: () => void }) {
             </button>
             <span className="text-sm text-muted">{answer.trim().length < 20 ? "כתבו לפחות משפט או שניים" : ""}</span>
           </div>
-          {error && <Callout tone="bad">{error}</Callout>}
+          {error && <ErrorBox message={error} />}
         </div>
       )}
 

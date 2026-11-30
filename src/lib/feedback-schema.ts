@@ -63,22 +63,3 @@ export const FeedbackRequestSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type FeedbackRequest = z.infer<typeof FeedbackRequestSchema>;
-
-export const HintRequestSchema = z.object({
-  title: z.string().max(300),
-  task: z.string().max(6000),
-  code: z.string().max(30000),
-  testReport: z.string().max(10000).optional(),
-  hintsAlreadyShown: z.array(z.string().max(2000)).max(10),
-});
-
-export const InterviewRequestSchema = z.object({
-  action: z.enum(["followup", "grade"]),
-  category: z.string().max(100),
-  question: z.string().max(2000),
-  keyPoints: z.array(z.string().max(1000)).max(20),
-  transcript: z
-    .array(z.object({ role: z.enum(["interviewer", "candidate"]), text: z.string().max(8000) }))
-    .min(1)
-    .max(20),
-});

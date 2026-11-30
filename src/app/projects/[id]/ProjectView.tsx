@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PROJECTS, phaseLabel } from "@/content";
 import { FeedbackView } from "@/components/FeedbackView";
-import { Callout } from "@/components/ui";
+import { Callout, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { updateProject, useHydrated, useProgress } from "@/lib/progress";
 
@@ -114,7 +114,7 @@ function ProjectInner({ id }: { id: string }) {
           </button>
           <span className="text-sm text-muted">{filled < 80 ? "מלאו לפחות את 'מה בניתם' ו'מדידה'" : "הטיוטה נשמרת אוטומטית"}</span>
         </div>
-        {error && <Callout tone="bad">{error}</Callout>}
+        {error && <ErrorBox message={error} />}
       </section>
 
       {last && <FeedbackView feedback={last.feedback} title={`ביקורת #${reviews.length}`} />}

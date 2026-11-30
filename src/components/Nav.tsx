@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/interview", label: "ראיון" },
   { href: "/tools/cost", label: "מחשבון עלות" },
   { href: "/method", label: "השיטה" },
+  { href: "/settings", label: "הגדרות" },
 ];
 
 export function Nav() {
