@@ -1,17 +1,10 @@
 import { M1 } from "./modules/m1";
 import { M2 } from "./modules/m2";
 import { M3 } from "./modules/m3";
+import { M4 } from "./modules/m4";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
-  {
-    id: "agents",
-    number: 4,
-    title: "סוכנים וכלים",
-    description: "איך מודל קורא לפונקציות, מתי באמת צריך סוכן, ואיך שומרים עליו בשליטה.",
-    lessons: [],
-    upcoming: ["Tool use: איך מודל מפעיל פונקציות", "סוכן או תהליך קבוע? ו-MCP", "בקרה על סוכנים: הרשאות, אישור אנושי וסיכונים"],
-  },
   {
     id: "evals",
     number: 5,
@@ -38,7 +31,7 @@ const UPCOMING: Module[] = [
   },
 ];
 
-export const MODULES: Module[] = [M1, M2, M3, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, M4, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
