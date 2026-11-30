@@ -1,16 +1,9 @@
 import { M1 } from "./modules/m1";
 import { M2 } from "./modules/m2";
+import { M3 } from "./modules/m3";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
-  {
-    id: "rag",
-    number: 3,
-    title: "RAG: מודל שעונה מתוך המסמכים שלכם",
-    description: "הבקשה הנפוצה ביותר מארגונים. איך שליפה ממסמכים עובדת, ואיך מאבחנים כשהתשובות לא טובות.",
-    lessons: [],
-    upcoming: ["למה RAG ואיך הוא עובד", "חלוקה למקטעים, חיפוש ודירוג", "כשהתשובות לא טובות: אבחון ותיקון"],
-  },
   {
     id: "agents",
     number: 4,
@@ -45,7 +38,7 @@ const UPCOMING: Module[] = [
   },
 ];
 
-export const MODULES: Module[] = [M1, M2, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
