@@ -6,6 +6,7 @@ import type { DesignPractice, Practice, PredictPractice, ReviewPractice } from "
 import { api } from "@/lib/api";
 import { type PracticeProgress } from "@/lib/progress";
 import { runPython } from "@/lib/python-runner";
+import { optionOrder } from "@/lib/shuffle";
 import { useSettings } from "@/lib/settings";
 import { FeedbackView } from "./FeedbackView";
 import { NumberedCode } from "./LessonContent";
@@ -77,7 +78,8 @@ function Predict({ p, state, onChange }: { p: PredictPractice; state: PracticePr
         <Rich text={p.question} />
       </div>
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
-        {p.options.map((opt, n) => {
+        {optionOrder(p.id, p.options.length).map((n) => {
+          const opt = p.options[n];
           let cls = "border-border hover:border-accent";
           if (done && n === p.answer) cls = "border-good bg-good-soft";
           else if (done && n === picked) cls = "border-bad bg-bad-soft";

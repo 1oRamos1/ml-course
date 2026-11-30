@@ -2,6 +2,7 @@
 
 import { TOPIC_LABEL, type QuizQuestion } from "@/content/types";
 import { NumberedCode } from "./LessonContent";
+import { optionOrder } from "@/lib/shuffle";
 import { Rich } from "./ui";
 
 /**
@@ -41,7 +42,8 @@ export function ReviewQuiz({
             </h3>
             {q.code && <NumberedCode code={q.code} />}
             <div className="grid gap-2" role="radiogroup" aria-labelledby={`q-${i}`}>
-              {q.options.map((opt, n) => {
+              {optionOrder(q.q, q.options.length).map((n) => {
+                const opt = q.options[n];
                 let cls = "border-border hover:border-accent";
                 if (done && n === q.answer) cls = "border-good bg-good-soft";
                 else if (done && n === picked) cls = "border-bad bg-bad-soft";

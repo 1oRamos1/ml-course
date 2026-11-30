@@ -7,7 +7,7 @@ import { TOPIC_LABEL, type QuizQuestion, type Topic } from "@/content/types";
 import { NumberedCode } from "@/components/LessonContent";
 import { PageHeader, ProgressBar, Rich } from "@/components/ui";
 import { updateProgress, useHydrated, useProgress } from "@/lib/progress";
-import { seededShuffle } from "@/lib/shuffle";
+import { optionOrder, seededShuffle } from "@/lib/shuffle";
 
 interface BankQuestion extends QuizQuestion {
   id: string;
@@ -226,7 +226,8 @@ function Session({ questions, onExit }: { questions: BankQuestion[]; onExit: () 
         </h2>
         {q.code && <NumberedCode code={q.code} />}
         <div className="grid gap-2" role="radiogroup">
-          {q.options.map((opt, n) => {
+          {optionOrder(q.q, q.options.length).map((n) => {
+            const opt = q.options[n];
             const shown = picked !== null;
             let cls = "border-border hover:border-accent";
             if (shown && n === q.answer) cls = "border-good bg-good-soft";
