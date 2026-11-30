@@ -5,17 +5,10 @@ import { M4 } from "./modules/m4";
 import { M5 } from "./modules/m5";
 import { M6 } from "./modules/m6";
 import { M7 } from "./modules/m7";
+import { M8 } from "./modules/m8";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
-  {
-    id: "solutions",
-    number: 8,
-    title: "פתרונות מול לקוח",
-    description: "מבעיה עסקית לפתרון: אפיון, ארכיטקטורה, עלות, POC והצגה.",
-    lessons: [],
-    upcoming: ["אפיון: מבעיה עסקית לפתרון AI", "ארכיטקטורה והערכת עלות", "POC, מדדי הצלחה והצגה ללקוח"],
-  },
   {
     id: "automation",
     number: 9,
@@ -26,7 +19,7 @@ const UPCOMING: Module[] = [
   },
 ];
 
-export const MODULES: Module[] = [M1, M2, M3, M4, M5, M6, M7, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, M4, M5, M6, M7, M8, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
