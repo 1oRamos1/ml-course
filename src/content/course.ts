@@ -4,17 +4,10 @@ import { M3 } from "./modules/m3";
 import { M4 } from "./modules/m4";
 import { M5 } from "./modules/m5";
 import { M6 } from "./modules/m6";
+import { M7 } from "./modules/m7";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
-  {
-    id: "ai-coding",
-    number: 7,
-    title: "עבודה עם סוכני קוד",
-    description: "הליבה של העבודה היום: לתכנן מה ה-AI יבנה, לקרוא קוד שלא כתבתם, ולבקר את מה שהוא מחזיר.",
-    lessons: [],
-    upcoming: ["לקרוא קוד שלא כתבתם", "לתכנן לפני שה-AI כותב: spec וקריטריוני קבלה", "Code review לעבודה של AI"],
-  },
   {
     id: "solutions",
     number: 8,
@@ -33,7 +26,7 @@ const UPCOMING: Module[] = [
   },
 ];
 
-export const MODULES: Module[] = [M1, M2, M3, M4, M5, M6, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, M4, M5, M6, M7, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
