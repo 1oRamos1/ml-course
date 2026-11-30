@@ -40,6 +40,8 @@ export interface Progress {
   projects: Record<string, ProjectProgress>;
   interviews: InterviewRecord[];
   last?: { moduleId: string; lessonId: string };
+  /** Question bank: last result per question id (true = answered correctly). */
+  bank?: Record<string, boolean>;
 }
 
 const KEY = "mlc-progress-v2";

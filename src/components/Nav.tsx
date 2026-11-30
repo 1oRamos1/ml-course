@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "הקורס" },
+  { href: "/practice", label: "בנק שאלות" },
   { href: "/interview", label: "ראיון" },
   { href: "/settings", label: "הגדרות" },
 ];

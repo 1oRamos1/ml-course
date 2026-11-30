@@ -124,7 +124,13 @@ export function LessonView({ moduleId, lessonId }: { moduleId: string; lessonId:
             <ReviewQuiz
               questions={lesson.quiz}
               answers={lp.quiz ?? {}}
-              onAnswer={(i, c) => updateLesson(key, (l) => ({ ...l, quiz: { ...l.quiz, [i]: c } }))}
+              onAnswer={(i, c) =>
+                updateProgress((x) => ({
+                  ...x,
+                  lessons: { ...x.lessons, [key]: { ...x.lessons[key], quiz: { ...x.lessons[key]?.quiz, [i]: c } } },
+                  bank: { ...x.bank, [`${key}/${i}`]: c === lesson.quiz[i].answer },
+                }))
+              }
               onReset={() => updateLesson(key, (l) => ({ ...l, quiz: {} }))}
             />
             {status.quizAnswered === status.quizTotal && (

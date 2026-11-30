@@ -1,6 +1,7 @@
 "use client";
 
-import type { QuizQuestion } from "@/content/types";
+import { TOPIC_LABEL, type QuizQuestion } from "@/content/types";
+import { NumberedCode } from "./LessonContent";
 import { Rich } from "./ui";
 
 /**
@@ -29,12 +30,16 @@ export function ReviewQuiz({
         const done = picked !== undefined;
         return (
           <section key={i} className="card space-y-3 p-5" aria-labelledby={`q-${i}`}>
-            <div className="text-sm text-muted">
-              שאלה {i + 1} מתוך {questions.length}
+            <div className="flex items-center gap-2 text-sm text-muted">
+              <span>
+                שאלה {i + 1} מתוך {questions.length}
+              </span>
+              <span className="chip">{TOPIC_LABEL[q.topic]}</span>
             </div>
             <h3 id={`q-${i}`} className="text-lg font-medium leading-8">
               <Rich text={q.q} />
             </h3>
+            {q.code && <NumberedCode code={q.code} />}
             <div className="grid gap-2" role="radiogroup" aria-labelledby={`q-${i}`}>
               {q.options.map((opt, n) => {
                 let cls = "border-border hover:border-accent";

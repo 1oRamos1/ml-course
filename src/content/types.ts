@@ -16,11 +16,29 @@ export type Block =
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "flow"; steps: string[]; caption?: string };
 
+/** The skill a question trains. Used to filter the question bank. */
+export type Topic = "concepts" | "code" | "architecture" | "models" | "llm" | "cost" | "security" | "evals" | "customer";
+
+export const TOPIC_LABEL: Record<Topic, string> = {
+  concepts: "מושגים",
+  code: "הבנת קוד",
+  architecture: "ארכיטקטורה",
+  models: "בחירת מודלים",
+  llm: "עבודה עם LLM",
+  cost: "עלות וביצועים",
+  security: "אבטחה ופרטיות",
+  evals: "איכות ובדיקות",
+  customer: "עבודה מול לקוח",
+};
+
 export interface QuizQuestion {
   q: string;
+  /** Optional code shown with the question. */
+  code?: string;
   options: string[];
   answer: number;
   explain: string;
+  topic: Topic;
 }
 
 interface PracticeBase {
