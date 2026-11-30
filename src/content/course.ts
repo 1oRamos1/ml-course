@@ -2,17 +2,10 @@ import { M1 } from "./modules/m1";
 import { M2 } from "./modules/m2";
 import { M3 } from "./modules/m3";
 import { M4 } from "./modules/m4";
+import { M5 } from "./modules/m5";
 import type { InterviewQuestion, Lesson, Module } from "./types";
 
 const UPCOMING: Module[] = [
-  {
-    id: "evals",
-    number: 5,
-    title: "איכות ובקרה: Evals",
-    description: "איך יודעים שמערכת AI עובדת, ואיך מוודאים שהיא לא נשברת בשינוי הבא.",
-    lessons: [],
-    upcoming: ["למה צריך evals ואיך בונים סט בדיקה", "LLM-as-judge ומדדים", "ניטור בייצור"],
-  },
   {
     id: "ai-coding",
     number: 6,
@@ -31,7 +24,7 @@ const UPCOMING: Module[] = [
   },
 ];
 
-export const MODULES: Module[] = [M1, M2, M3, M4, ...UPCOMING];
+export const MODULES: Module[] = [M1, M2, M3, M4, M5, ...UPCOMING];
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
