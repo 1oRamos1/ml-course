@@ -17,46 +17,40 @@ export const FEEDBACK_SYSTEM = TUTOR_ROLE;
 
 export function feedbackUserPrompt(req: FeedbackRequest): string {
   switch (req.kind) {
-    case "explain":
+    case "review":
       return [
-        `Task type: explain-it-back (Feynman technique). The learner explains a concept from "${req.phaseTitle}" in their own words, as if to a smart colleague who does not know it.`,
-        `Concept: ${req.term}`,
-        tag("reference_definition", req.referenceDefinition),
-        tag("learner_explanation", req.answer),
-        `Use these criteria: accuracy (no errors or misconceptions), completeness (the essential idea from the reference, and anything important it misses), a concrete example or use case, and when or why it matters in a real customer project. Short answers can score well if they are precise. In next_step, name the specific gap to close. Copying the reference word for word is not understanding: score it at most 60 and say why.`,
-      ].join("\n\n");
-    case "exercise":
-      return [
-        `Task type: code review of a practice exercise from "${req.phaseTitle}".`,
+        `Task type: review of AI-produced work, from the lesson "${req.lessonTitle}". The core skill being trained is overseeing AI: spotting what is wrong, risky or missing in work an AI produced, and saying what to ask for instead.`,
         `Exercise: ${req.title}`,
-        tag("task", req.task),
-        tag("reference_solution_for_grader_only", req.referenceSolution),
-        req.testReport ? tag("automatic_test_results", req.testReport) : "There are no automatic tests for this exercise: review by reading the code.",
-        tag("learner_code", req.code),
-        `Use these criteria: correctness against the task (and the test results, if given), production readiness (error handling, edge cases, secrets, timeouts, cost), clarity and structure, and use of the right APIs and idioms. Different approaches from the reference solution are fine when they are correct. Do not reveal the reference solution. If the code uses an outdated API pattern (for example prefill, temperature on newer Claude models, or output_format instead of output_config), say so.`,
+        tag("scenario", req.scenario),
+        tag("ai_produced_work", `${req.artifactLabel}:\n${req.artifact}`),
+        tag("question_to_learner", req.prompt),
+        tag("reference_issues_for_grader_only", req.referenceIssues.map((i, n) => `${n + 1}. ${i}`).join("\n")),
+        tag("learner_review", req.answer),
+        `Grade how well the learner's review would protect the project. Criteria: found the most important issues (weigh by severity, not by count), explained why each matters, proposed a concrete fix or request to the AI, and prioritised sensibly. Valid issues that are not in the reference list count fully. Point out the important issues they missed in "issues", phrased as guidance ("look again at line X: what happens if...") rather than handing over the full answer.`,
+      ].join("\n\n");
+    case "design":
+      return [
+        `Task type: a planning or decision exercise from the lesson "${req.lessonTitle}".`,
+        `Exercise: ${req.title}`,
+        tag("scenario", req.scenario),
+        tag("task", req.prompt),
+        tag("rubric", req.rubric.map((r, n) => `${n + 1}. ${r}`).join("\n")),
+        tag("sample_answer_for_grader_only", req.sample),
+        tag("learner_answer", req.answer),
+        `Grade against the rubric; use its items as your criteria. Different approaches from the sample are fine when they meet the rubric. Be concrete about what would make the answer stronger.`,
       ].join("\n\n");
     case "project":
       return [
-        `Task type: review of a portfolio project milestone from "${req.phaseTitle}". The learner will show this in job interviews.`,
-        `Milestone: ${req.title}`,
-        tag("milestone_description", req.description),
-        tag("required_items", req.items.map((i, n) => `${n + 1}. ${i}`).join("\n")),
-        tag("definition_of_done", req.done),
-        tag(
-          "learner_submission",
-          Object.entries(req.submission)
-            .filter(([, v]) => v.trim())
-            .map(([k, v]) => tag(k, v))
-            .join("\n"),
-        ),
-        `Use these criteria: coverage of the required items, meeting the definition of done (with evidence such as numbers, eval results, links), engineering quality of the decisions, measurement and evidence, and how convincingly it would be told in an interview or to a customer. You cannot open links: judge what is written, and say when a claim needs evidence. Make next_step the most valuable improvement before moving to the next milestone.`,
+        `Task type: review of an end-of-module project from "${req.moduleTitle}". The learner will use it as a portfolio piece; the focus is planning, analysis and oversight of AI work rather than writing code.`,
+        `Project: ${req.title}`,
+        tag("brief", req.brief),
+        tag("deliverables", req.deliverables.map((d, n) => `${n + 1}. ${d}`).join("\n")),
+        tag("rubric", req.rubric.map((r, n) => `${n + 1}. ${r}`).join("\n")),
+        tag("learner_submission", req.submission),
+        `Use the rubric items as your criteria. Check every deliverable is present. Make next_step the single most valuable improvement.`,
       ].join("\n\n");
   }
 }
-
-export const HINT_SYSTEM = `${TUTOR_ROLE}
-
-Right now you give a single Socratic hint for a coding exercise. The learner is stuck. Give the smallest nudge that lets them take the next step on their own: point at the line or idea that is wrong, or ask a guiding question. Do not write the solution or more than two lines of code. Do not repeat hints they have already seen. Reply in Hebrew, 1-3 sentences.`;
 
 export const INTERVIEW_SYSTEM = `${TUTOR_ROLE}
 

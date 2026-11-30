@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Callout, PageHeader } from "@/components/ui";
 import { testKey } from "@/lib/claude";
 import { DEFAULT_MODEL, type Effort, saveSettings, useSettings } from "@/lib/settings";
-import { useHydrated } from "@/lib/progress";
+import { exportProgress, importProgress, resetProgress, useHydrated } from "@/lib/progress";
 
 const MODELS = [
   { id: "claude-opus-5-5", label: "Claude Opus 5.5 (מומלץ)" },
@@ -104,6 +104,59 @@ function SettingsForm() {
         </label>
         <p className="text-xs text-muted sm:col-span-2">ביקורת על פרויקטים רצה תמיד בעומק גבוה, ורמזים בעומק נמוך.</p>
       </section>
+      <DataSection />
     </div>
+  );
+}
+
+function DataSection() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
+
+  function download() {
+    const blob = new Blob([exportProgress()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ml-course-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function upload(file: File) {
+    try {
+      importProgress(await file.text());
+      setMsg({ tone: "good", text: "ההתקדמות נטענה." });
+    } catch (e) {
+      setMsg({ tone: "bad", text: (e as Error).message });
+    }
+  }
+
+  return (
+    <section className="card space-y-3 p-5">
+      <h2 className="font-bold">ההתקדמות שלכם</h2>
+      <p className="text-sm text-muted">ההתקדמות נשמרת בדפדפן הזה בלבד. כדי לעבור מחשב או לגבות, ייצאו קובץ וטענו אותו במחשב השני.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className="btn" onClick={download}>
+          ייצוא לקובץ
+        </button>
+        <button className="btn" onClick={() => fileRef.current?.click()}>
+          ייבוא מקובץ
+        </button>
+        <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        <button
+          className="btn ms-auto text-bad"
+          onClick={() => {
+            if (confirm("למחוק את כל ההתקדמות? אי אפשר לבטל.")) {
+              resetProgress();
+              setMsg({ tone: "good", text: "ההתקדמות אופסה." });
+            }
+          }}
+        >
+          איפוס
+        </button>
+      </div>
+      {msg && <Callout tone={msg.tone}>{msg.text}</Callout>}
+    </section>
   );
 }

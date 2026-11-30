@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { structuredCall, tag } from "./claude";
 import { type Feedback, type FeedbackRequest, FeedbackSchema } from "./feedback-schema";
-import { FEEDBACK_SYSTEM, HINT_SYSTEM, INTERVIEW_SYSTEM, feedbackUserPrompt } from "./prompts";
+import { FEEDBACK_SYSTEM, INTERVIEW_SYSTEM, feedbackUserPrompt } from "./prompts";
 
 export interface InterviewReq {
   category: string;
@@ -12,7 +12,6 @@ export interface InterviewReq {
   transcript: { role: "interviewer" | "candidate"; text: string }[];
 }
 
-const HintSchema = z.object({ hint: z.string().describe("One Socratic hint in Hebrew, 1-3 sentences") });
 const FollowUpSchema = z.object({ question: z.string().describe("One follow-up interview question in Hebrew") });
 
 function interviewPrompt(req: InterviewReq, mode: "followup" | "grade"): string {
@@ -34,18 +33,6 @@ export const api = {
       schema: FeedbackSchema,
       effort: req.kind === "project" ? "high" : undefined,
     }),
-
-  hint: async (req: { title: string; task: string; code: string; testReport?: string; hintsAlreadyShown: string[] }): Promise<string> => {
-    const user = [
-      `Exercise: ${req.title}`,
-      tag("task", req.task),
-      req.testReport ? tag("test_results", req.testReport) : "",
-      tag("hints_already_shown", req.hintsAlreadyShown.join("\n") || "(none)"),
-      tag("learner_code", req.code || "(empty)"),
-    ].join("\n\n");
-    const { hint } = await structuredCall({ system: HINT_SYSTEM, user, schema: HintSchema, maxTokens: 4000, effort: "low" });
-    return hint;
-  },
 
   interviewFollowUp: async (req: InterviewReq): Promise<string> => {
     const { question } = await structuredCall({

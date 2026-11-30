@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { INTERVIEW, PRE_INTERVIEW } from "@/content";
+import { INTERVIEW } from "@/content/course";
 import type { InterviewQuestion } from "@/content/types";
 import { FeedbackView } from "@/components/FeedbackView";
 import { Callout, PageHeader, ErrorBox } from "@/components/ui";
@@ -15,7 +15,7 @@ const ANSWER_SECONDS = 120;
 
 export default function InterviewPage() {
   const p = useProgress();
-  const categories = ["הכל", ...new Set(INTERVIEW.map((q) => q.c))];
+  const categories = ["הכל", ...new Set(INTERVIEW.map((x) => x.category))];
   const [cat, setCat] = useState("הכל");
   const [q, setQ] = useState<InterviewQuestion | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -25,7 +25,6 @@ export default function InterviewPage() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [seconds, setSeconds] = useState(ANSWER_SECONDS);
   const [timerOn, setTimerOn] = useState(false);
-  const [showChecklist, setShowChecklist] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +36,7 @@ export default function InterviewPage() {
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns.length, feedback]);
 
   function start() {
-    const pool = INTERVIEW.filter((x) => cat === "הכל" || x.c === cat);
+    const pool = INTERVIEW.filter((x) => cat === "הכל" || x.category === cat);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     setQ(pick);
     setTurns([{ role: "interviewer", text: pick.q }]);
@@ -49,7 +48,7 @@ export default function InterviewPage() {
   }
 
   const followUps = turns.filter((t) => t.role === "interviewer").length - 1;
-  const req = (t: Turn[]) => ({ category: q!.c, question: q!.q, keyPoints: q!.a, transcript: t });
+  const req = (t: Turn[]) => ({ category: q!.category, question: q!.q, keyPoints: q!.keyPoints, transcript: t });
 
   async function answer() {
     if (!q || !draft.trim()) return;
@@ -123,7 +122,7 @@ export default function InterviewPage() {
       {q && (
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-sm text-muted">
-            <span className="chip">{q.c}</span>
+            <span className="chip">{q.category}</span>
             <span>
               שאלות המשך: {Math.max(0, followUps)}/{MAX_FOLLOWUPS}
             </span>
@@ -174,7 +173,7 @@ export default function InterviewPage() {
             <details className="card p-4">
               <summary className="cursor-pointer font-medium">נקודות לתשובה טובה</summary>
               <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
-                {q.a.map((a, i) => (
+                {q.keyPoints.map((a, i) => (
                   <li key={i}>{a}</li>
                 ))}
               </ul>
@@ -207,20 +206,6 @@ export default function InterviewPage() {
           </ul>
         </section>
       )}
-
-      <section className="card p-5">
-        <button className="flex w-full items-center justify-between font-bold" onClick={() => setShowChecklist((s) => !s)} aria-expanded={showChecklist}>
-          רשימת בדיקה לפני ראיון אמיתי
-          <span className="text-muted">{showChecklist ? "−" : "+"}</span>
-        </button>
-        {showChecklist && (
-          <ul className="mt-3 list-disc space-y-1 ps-5 text-sm">
-            {PRE_INTERVIEW.map((x, i) => (
-              <li key={i}>{x}</li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

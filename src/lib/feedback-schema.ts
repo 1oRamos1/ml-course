@@ -34,32 +34,35 @@ export const FeedbackSchema = z.object({
 
 export type Feedback = z.infer<typeof FeedbackSchema>;
 
-export const FeedbackRequestSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("explain"),
-    phaseTitle: z.string().max(200),
-    term: z.string().max(200),
-    referenceDefinition: z.string().max(4000),
-    answer: z.string().min(1).max(6000),
-  }),
-  z.object({
-    kind: z.literal("exercise"),
-    phaseTitle: z.string().max(200),
-    title: z.string().max(300),
-    task: z.string().max(6000),
-    referenceSolution: z.string().max(20000),
-    code: z.string().min(1).max(30000),
-    testReport: z.string().max(10000).optional(),
-  }),
-  z.object({
-    kind: z.literal("project"),
-    phaseTitle: z.string().max(200),
-    title: z.string().max(300),
-    description: z.string().max(6000),
-    items: z.array(z.string().max(1000)).max(20),
-    done: z.string().max(2000),
-    submission: z.record(z.string(), z.string().max(30000)),
-  }),
-]);
-
-export type FeedbackRequest = z.infer<typeof FeedbackRequestSchema>;
+/** Plain TypeScript request types: the app is static, so there is no server-side validation step. */
+export type FeedbackRequest =
+  | {
+      kind: "review";
+      lessonTitle: string;
+      title: string;
+      scenario: string;
+      artifactLabel: string;
+      artifact: string;
+      prompt: string;
+      referenceIssues: string[];
+      answer: string;
+    }
+  | {
+      kind: "design";
+      lessonTitle: string;
+      title: string;
+      scenario: string;
+      prompt: string;
+      rubric: string[];
+      sample: string;
+      answer: string;
+    }
+  | {
+      kind: "project";
+      moduleTitle: string;
+      title: string;
+      brief: string;
+      deliverables: string[];
+      rubric: string[];
+      submission: string;
+    };

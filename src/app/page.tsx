@@ -1,88 +1,112 @@
 "use client";
 
 import Link from "next/link";
-import { PHASES } from "@/content";
-import { MASTERY_THRESHOLD, dueCards, nextAction, overallMastery, phaseMastery } from "@/lib/mastery";
-import { streak, useHydrated, useNow, useProgress } from "@/lib/progress";
+import { LESSON_ORDER, MODULES, getLesson } from "@/content/course";
 import { ProgressBar } from "@/components/ui";
+import { lessonStatus, moduleFraction } from "@/lib/completion";
+import { useHydrated, useProgress } from "@/lib/progress";
+
+const HOW = [
+  { n: "1", title: "הסבר", text: "כל שיעור מתחיל בהסבר מסודר: מה זה, איך זה עובד, דוגמאות, וקוד שמוסבר שורה אחרי שורה." },
+  { n: "2", title: "שאלות חזרה", text: "שאלות על מה שלמדתם, עם הסבר מיד אחרי כל תשובה: למה זה נכון, ולמה האפשרויות האחרות לא." },
+  { n: "3", title: "תרגול מעשי", text: "לקרוא קוד, לבדוק עבודה ש-AI הפיק ולתכנן פתרונות. כמו בעבודה עצמה." },
+  { n: "★", title: "פרויקט סיום", text: "בסוף כל מודול: משימה קטנה מהעולם האמיתי, עם ביקורת מפורטת." },
+];
 
 export default function Home() {
   const p = useProgress();
   const hydrated = useHydrated();
-  const now = useNow();
-  const due = hydrated ? dueCards(p, now).length : 0;
-  const next = nextAction(p);
-  const overall = overallMastery(p);
-  const days = hydrated ? streak(p.activity) : 0;
-  const interviews = p.interviews.length;
+
+  // Continue where the learner stopped: the last visited lesson if unfinished, else the first unfinished one.
+  const resume = (() => {
+    if (!hydrated) return null;
+    const last = p.last && getLesson(p.last.moduleId, p.last.lessonId);
+    if (last && !lessonStatus(last.module, last.lesson, p).complete) return last;
+    for (const x of LESSON_ORDER) {
+      const l = getLesson(x.moduleId, x.lessonId)!;
+      if (!lessonStatus(l.module, l.lesson, p).complete) return l;
+    }
+    return null;
+  })();
+  const started = hydrated && Object.keys(p.lessons).length > 0;
 
   return (
-    <div className="space-y-6">
-      <section>
-        <h1 className="text-2xl font-bold sm:text-3xl">מה עושים היום</h1>
-        <p className="mt-1 text-muted">סשן מומלץ: 10 דקות חזרה מרווחת, ואז 40–60 דקות על הצעד הבא. עדיף כל יום מעט מאשר פעם בשבוע הרבה.</p>
+    <div className="space-y-10">
+      <section className="space-y-4 pt-2">
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+          מסלול <span className="text-accent">AI Solutions Engineer</span>
+        </h1>
+        <p className="max-w-2xl text-lg leading-8 text-muted">
+          מהיסודות של איך AI עובד, ועד תכנון פתרונות ללקוחות ובקרה על עבודה שסוכני AI עושים. הדגש הוא על הבנה, קריאת קוד ושיקול דעת, ולא על כתיבת קוד מאפס: את
+          זה ה-AI עושה, ואתם צריכים לדעת לכוון ולבדוק אותו.
+        </p>
+        {resume && (
+          <Link href={`/m/${resume.module.id}/${resume.lesson.id}/`} className="card flex max-w-2xl items-center gap-4 p-4 transition hover:border-accent">
+            <div className="flex-1">
+              <div className="text-sm text-muted">{started ? "להמשיך מאיפה שעצרתם" : "להתחיל מכאן"}</div>
+              <div className="font-bold">
+                מודול {resume.module.number}, שיעור {resume.index + 1}: {resume.lesson.title}
+              </div>
+            </div>
+            <span className="btn btn-primary">{started ? "המשך" : "התחלה"} ←</span>
+          </Link>
+        )}
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Link href={next.href} className="card group block p-5 transition hover:border-accent">
-          <div className="text-sm text-muted">הצעד הבא</div>
-          <div className="mt-1 text-xl font-bold group-hover:text-accent">{next.label}</div>
-          <div className="mt-1 text-sm text-muted">{next.detail}</div>
-          <div className="mt-4 inline-flex text-sm font-medium text-accent">להתחיל ←</div>
-        </Link>
-        <Link href="/review" className="card group block p-5 transition hover:border-accent">
-          <div className="text-sm text-muted">חזרה מרווחת</div>
-          <div className="mt-1 text-xl font-bold group-hover:text-accent">{due > 0 ? `${due} כרטיסיות לחזרה` : "אין כרטיסיות לחזרה"}</div>
-          <div className="mt-1 text-sm text-muted">
-            {due > 0 ? "כ-" + Math.max(1, Math.round(due * 0.25)) + " דקות. הכי יעיל לעשות לפני חומר חדש" : "חזרו מחר. הזיכרון צריך את ההפסקה"}
-          </div>
-          <div className="mt-4 inline-flex text-sm font-medium text-accent">{due > 0 ? "לחזרה ←" : "לכל הכרטיסיות ←"}</div>
-        </Link>
-      </div>
+      <section aria-labelledby="how">
+        <h2 id="how" className="mb-3 text-lg font-bold">
+          איך כל שיעור בנוי
+        </h2>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW.map((h) => (
+            <li key={h.title} className="card p-4">
+              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft font-bold text-accent">{h.n}</div>
+              <div className="font-bold">{h.title}</div>
+              <p className="mt-1 text-sm leading-6 text-muted">{h.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <div className="grid grid-cols-3 gap-3">
-        <Stat label="שליטה כוללת" value={`${Math.round(overall * 100)}%`} />
-        <Stat label="רצף ימים" value={String(days)} />
-        <Stat label="ראיונות שתורגלו" value={String(interviews)} />
-      </div>
-
-      <section className="card p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">שליטה לפי שלב</h2>
-          <Link href="/learn" className="text-sm text-accent">
-            מפת הלימוד ←
-          </Link>
-        </div>
-        <ul className="space-y-3">
-          {PHASES.map((ph) => {
-            const m = phaseMastery(ph.id, p);
-            const done = m.score >= MASTERY_THRESHOLD;
+      <section aria-labelledby="modules">
+        <h2 id="modules" className="mb-3 text-lg font-bold">
+          המודולים
+        </h2>
+        <ol className="space-y-3">
+          {MODULES.map((m) => {
+            const ready = m.lessons.length > 0;
+            const frac = moduleFraction(m, p);
+            const titles = ready ? m.lessons.map((l) => l.title) : (m.upcoming ?? []);
             return (
-              <li key={ph.id}>
-                <Link href={`/learn/${ph.id}`} className="block rounded-lg px-1 py-1 hover:bg-surface-2">
-                  <div className="mb-1 flex items-center gap-2 text-sm">
-                    <span className="font-medium">
-                      {ph.id}. {ph.title}
-                    </span>
-                    {done && <span className="chip bg-good-soft text-good">✓ בשליטה</span>}
-                    <span className="ms-auto tabular-nums text-muted">{Math.round(m.score * 100)}%</span>
+              <li key={m.id}>
+                <Link href={`/m/${m.id}/`} className={`card block p-5 transition hover:border-accent ${ready ? "" : "opacity-75"}`}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-lg font-bold text-accent">{m.number}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold">{m.title}</div>
+                      <div className="text-sm leading-6 text-muted">{m.description}</div>
+                    </div>
+                    {!ready && <span className="chip">בכתיבה</span>}
                   </div>
-                  <ProgressBar value={m.score} tone={done ? "good" : "accent"} label={ph.title} />
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {titles.map((t) => (
+                      <span key={t} className="chip">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  {ready && hydrated && frac > 0 && (
+                    <div className="mt-3 flex items-center gap-3">
+                      <ProgressBar value={frac} tone={frac === 1 ? "good" : "accent"} label={`התקדמות במודול ${m.number}`} />
+                      <span className="text-sm tabular-nums text-muted">{Math.round(frac * 100)}%</span>
+                    </div>
+                  )}
                 </Link>
               </li>
             );
           })}
-        </ul>
+        </ol>
       </section>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="card p-3 text-center sm:p-4">
-      <div className="text-2xl font-bold tabular-nums">{value}</div>
-      <div className="text-xs text-muted sm:text-sm">{label}</div>
     </div>
   );
 }
