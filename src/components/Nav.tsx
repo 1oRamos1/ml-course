@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "הקורס" },
   { href: "/practice", label: "בנק שאלות" },
+  { href: "/glossary", label: "מושגים" },
   { href: "/interview", label: "ראיון" },
   { href: "/settings", label: "הגדרות" },
 ];
@@ -30,13 +31,13 @@ export function Nav() {
           <span className="hidden sm:inline">AI Solutions </span>
           <span className="text-accent">Engineer</span>
         </Link>
-        <nav className="flex flex-1 gap-1" aria-label="ניווט ראשי">
+        <nav className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto sm:gap-1" aria-label="ניווט ראשי">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-1.5 text-sm ${active(l.href) ? "bg-accent-soft font-medium text-accent" : "text-muted hover:text-text"}`}
+              className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-sm sm:px-2.5 ${active(l.href) ? "bg-accent-soft font-medium text-accent" : "text-muted hover:text-text"}`}
             >
               {l.label}
             </Link>

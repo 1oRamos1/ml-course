@@ -72,6 +72,13 @@ function ProjectInner({ moduleId }: { moduleId: string }) {
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{project.title}</h1>
         </header>
 
+        <details className="lg:hidden">
+          <summary className="btn w-full cursor-pointer justify-between">כל השיעורים במודול</summary>
+          <div className="mt-2">
+            <ModuleSidebar module={mod} projectActive />
+          </div>
+        </details>
+
         <section className="card space-y-4 p-5">
           <h2 className="text-lg font-bold">המצב</h2>
           <p className="leading-8">{project.brief}</p>

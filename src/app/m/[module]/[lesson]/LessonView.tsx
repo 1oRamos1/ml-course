@@ -68,6 +68,13 @@ export function LessonView({ moduleId, lessonId }: { moduleId: string; lessonId:
           </div>
         </header>
 
+        <details className="lg:hidden">
+          <summary className="btn w-full cursor-pointer justify-between">כל השיעורים במודול</summary>
+          <div className="mt-2">
+            <ModuleSidebar module={module} activeLesson={lesson.id} />
+          </div>
+        </details>
+
         <nav aria-label="שלבי השיעור">
           <ol className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1">
             {STEPS.map((s, i) => {

@@ -28,6 +28,21 @@ export function ModuleView({ moduleId }: { moduleId: string }) {
         )}
       </header>
 
+      {ready && (
+        <Link href={`/practice/?module=${mod.id}`} className="card flex items-center gap-3 border-accent/40 p-4 transition hover:border-accent">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg text-accent" aria-hidden>
+            ?
+          </span>
+          <div className="flex-1">
+            <div className="font-bold">תרגול מסכם למודול</div>
+            <div className="text-sm text-muted">{mod.lessons.reduce((n, l) => n + l.quiz.length, 0)} שאלות מכל השיעורים, בסבבים מעורבבים</div>
+          </div>
+          <span className="text-accent" aria-hidden>
+            ←
+          </span>
+        </Link>
+      )}
+
       {ready ? (
         <ol className="space-y-3">
           {mod.lessons.map((l, i) => {

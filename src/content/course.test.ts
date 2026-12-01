@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { INTERVIEW, MODULES } from "./course";
+import { INTERVIEW, MODULES, getLesson } from "./course";
+import { GLOSSARY } from "./glossary";
 
 // Guards against content mistakes that would silently break a lesson.
 describe("course content", () => {
@@ -34,5 +35,13 @@ describe("course content", () => {
       else expect(m.upcoming?.length, m.id).toBeGreaterThan(0);
     }
     expect(INTERVIEW.length).toBeGreaterThan(5);
+  });
+
+  it("every glossary entry links to a real lesson, with no duplicate terms", () => {
+    for (const e of GLOSSARY) {
+      const [m, l] = e.lesson.split("/");
+      expect(getLesson(m, l), e.term).toBeDefined();
+    }
+    expect(new Set(GLOSSARY.map((e) => e.term)).size).toBe(GLOSSARY.length);
   });
 });

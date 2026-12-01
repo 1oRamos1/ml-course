@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { MODULES } from "@/content/course";
 import { TOPIC_LABEL, type QuizQuestion, type Topic } from "@/content/types";
 import { NumberedCode } from "@/components/LessonContent";
@@ -35,11 +36,21 @@ const TOPICS = Object.keys(TOPIC_LABEL) as Topic[];
 const SESSION_SIZES = [10, 20, 40] as const;
 
 export default function QuestionBankPage() {
+  // useSearchParams needs a Suspense boundary in a statically exported page.
+  return (
+    <Suspense>
+      <QuestionBank />
+    </Suspense>
+  );
+}
+
+function QuestionBank() {
+  const search = useSearchParams();
   const hydrated = useHydrated();
   const p = useProgress();
   const bank = useMemo(() => (hydrated ? (p.bank ?? {}) : {}), [hydrated, p.bank]);
   const [topics, setTopics] = useState<Set<Topic>>(new Set());
-  const [moduleId, setModuleId] = useState<string>("all");
+  const [moduleId, setModuleId] = useState<string>(() => search.get("module") ?? "all");
   const [onlyMistakes, setOnlyMistakes] = useState(false);
   const [size, setSize] = useState<(typeof SESSION_SIZES)[number]>(10);
   const [session, setSession] = useState<BankQuestion[] | null>(null);
@@ -103,9 +114,13 @@ export default function QuestionBankPage() {
         </div>
 
         <div className="flex flex-wrap items-end gap-4">
-          <label className="text-sm">
+          <label className="w-full min-w-0 text-sm sm:w-auto">
             <span className="mb-1 block font-bold">מודול</span>
-            <select className="rounded-lg border border-border bg-surface px-3 py-2" value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
+            <select
+              className="w-full max-w-full rounded-lg border border-border bg-surface px-3 py-2 sm:w-auto"
+              value={moduleId}
+              onChange={(e) => setModuleId(e.target.value)}
+            >
               <option value="all">כל המודולים</option>
               {MODULES.filter((m) => m.lessons.length).map((m) => (
                 <option key={m.id} value={m.id}>
